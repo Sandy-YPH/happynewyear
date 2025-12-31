@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Year 2026 - Micha & Sandy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500&display=swap');
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #050510; /* Darker night for fireworks contrast */
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 10;
+            animation: fadeOutUI 1.5s ease-in-out 7s forwards;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: #fff;
+            font-size: 4rem;
+            text-shadow: 0 0 10px #ff6699, 0 0 20px #ff6699, 0 0 40px #ff0055;
+            margin: 0;
+            opacity: 0;
+            animation: slideUpIn 2s ease-out 0.5s forwards;
+        }
+
+        p {
+            color: #ffccdd;
+            font-size: 1.8rem;
+            margin-top: 15px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            opacity: 0;
+            animation: slideUpIn 2s ease-out 2s forwards;
+        }
+
+        @keyframes slideUpIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOutUI {
+            to { opacity: 0; visibility: hidden; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-layer">
+        <h1>Happy New Year 2026 sayanggg</h1>
+        <p>From Sandy, With love.</p>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        // --- SCENE SETUP ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x05051a); // Deep dark blue
+        scene.fog = new THREE.Fog(0x05051a, 30, 90); 
+
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 300);
+        camera.position.set(0, 6, 22);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.SoftShadowMap;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // --- POST PROCESSING ---
+        const renderScene = new RenderPass(scene, camera);
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
+        bloomPass.threshold = 0.2; 
+        bloomPass.strength = 1.0;
+        bloomPass.radius = 0.5;
+        
+        const composer = new EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+
+        // --- LIGHTING ---
+        const ambientLight = new THREE.AmbientLight(0x404060, 1.5); // Brighter ambient
+        scene.add(ambientLight);
+
+        const moonLight = new THREE.DirectionalLight(0xaaccff, 2.0);
+        moonLight.position.set(-20, 40, 20);
+        moonLight.castShadow = true;
+        moonLight.shadow.mapSize.width = 2048;
+        moonLight.shadow.mapSize.height = 2048;
+        moonLight.shadow.camera.near = 0.5;
+        moonLight.shadow.camera.far = 200;
+        moonLight.shadow.camera.left = -50; moonLight.shadow.camera.right = 50;
+        moonLight.shadow.camera.top = 50; moonLight.shadow.camera.bottom = -50;
+        scene.add(moonLight);
+
+        // --- MATERIALS ---
+        const mats = {
+            whiteFur: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }),
+            brownFur: new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.9 }),
+            yukataBlue: new THREE.MeshStandardMaterial({ color: 0x445577, roughness: 0.8 }),
+            yukataPink: new THREE.MeshStandardMaterial({ color: 0xff88aa, roughness: 0.8 }),
+            woodRed: new THREE.MeshStandardMaterial({ color: 0x8B0000, roughness: 0.7 }),
+            woodFloor: new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 1.0 }),
+            stone: new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.9 }),
+            water: new THREE.MeshStandardMaterial({ color: 0x111133, roughness: 0.0, metalness: 0.9 }),
+            grass: new THREE.MeshStandardMaterial({ color: 0x1a2b1a, roughness: 1.0 }),
+            glowingPaper: new THREE.MeshBasicMaterial({ color: 0xffcc44 }),
+            // Castle Specific Materials
+            castlePlaster: new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.5 }),
+            castleRoof: new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.7 }),
+            castleBase: new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 1.0 }),
+            sakura: new THREE.MeshStandardMaterial({ color: 0xffb7c5, side: THREE.DoubleSide }),
+            black: new THREE.MeshBasicMaterial({ color: 0x000000 })
+        };
+
+        // --- ENVIRONMENT GENERATION ---
+
+        // 1. Terrain System (Riverbanks + Channel)
+        function createTerrain() {
+            // Water Surface (y=0)
+            const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 100), mats.water);
+            water.rotation.x = -Math.PI/2;
+            water.position.set(0, 0, -20);
+            scene.add(water);
+
+            // Left Bank (Land)
+            const leftBank = new THREE.Mesh(new THREE.BoxGeometry(30, 4, 100), mats.grass);
+            leftBank.position.set(-25, 1, -20); // y=1 means top surface is at y=3 (too high? no, 4/2 + pos)
+            // Fix: height 4 centered at 0 means top is 2. Let's position center at y=-1 so top is 1.
+            leftBank.position.y = -0.5; // Top at 1.5
+            leftBank.receiveShadow = true;
+            scene.add(leftBank);
+
+            // Right Bank (Land)
+            const rightBank = new THREE.Mesh(new THREE.BoxGeometry(30, 4, 100), mats.grass);
+            rightBank.position.set(25, -0.5, -20); // Top at 1.5
+            rightBank.receiveShadow = true;
+            scene.add(rightBank);
+        }
+
+        // 2. The Bridge (Connecting the Banks)
+        function createBridge() {
+            const group = new THREE.Group();
+            
+            // The river is approx 20 units wide (-10 to 10). Banks start at +/- 10.
+            // Bridge deck needs to span from -12 to +12.
+            const deckLength = 24;
+            const deckY = 2.5; // Height of bridge deck
+
+            // Deck
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(deckLength, 0.3, 4), mats.woodFloor);
+            deck.position.set(0, deckY, 0);
+            deck.castShadow = true;
+            deck.receiveShadow = true;
+            group.add(deck);
+
+            // Railings
+            const railGeo = new THREE.BoxGeometry(deckLength, 0.2, 0.2);
+            const rail1 = new THREE.Mesh(railGeo, mats.woodRed); rail1.position.set(0, deckY + 1.2, 1.8);
+            const rail2 = new THREE.Mesh(railGeo, mats.woodRed); rail2.position.set(0, deckY + 1.2, -1.8);
+            group.add(rail1, rail2);
+
+            // Pillars (Connecting Bridge to Water Bed)
+            // Placed at intervals
+            const pillarGeo = new THREE.CylinderGeometry(0.4, 0.4, deckY + 2, 8); // Height to reach y=-2 (river bed)
+            [-8, -4, 0, 4, 8].forEach(x => {
+                const p1 = new THREE.Mesh(pillarGeo, mats.stone);
+                p1.position.set(x, deckY/2 - 1, 1.8); // Centered vertically
+                group.add(p1);
+                
+                const p2 = new THREE.Mesh(pillarGeo, mats.stone);
+                p2.position.set(x, deckY/2 - 1, -1.8);
+                group.add(p2);
+
+                // Posts on deck
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.5, 0.3), mats.woodRed);
+                post.position.set(x, deckY + 0.75, 1.8);
+                group.add(post);
+                const post2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.5, 0.3), mats.woodRed);
+                post2.position.set(x, deckY + 0.75, -1.8);
+                group.add(post2);
+
+                // Lanterns
+                if (x !== 0) {
+                    const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.4, 6), mats.glowingPaper);
+                    lantern.position.set(x, deckY + 1.6, 1.8);
+                    group.add(lantern);
+                    const light = new THREE.PointLight(0xffaa00, 1, 5);
+                    light.position.set(x, deckY + 1.6, 1.8);
+                    group.add(light);
+                }
+            });
+
+            scene.add(group);
+            return deckY; // Return height so we can place bears
+        }
+
+        // 3. IMPROVED HIMEJI CASTLE
+        function createHimejiCastle() {
+            const group = new THREE.Group();
+            
+            // Stone Foundation (Trapezoid)
+            const baseGeo = new THREE.CylinderGeometry(12, 16, 8, 4);
+            const base = new THREE.Mesh(baseGeo, mats.castleBase);
+            base.rotation.y = Math.PI/4; // Align square
+            base.position.y = 4;
+            group.add(base);
+
+            // Level 1
+            const lvl1 = new THREE.Mesh(new THREE.BoxGeometry(14, 5, 12), mats.castlePlaster);
+            lvl1.position.y = 10.5;
+            group.add(lvl1);
+            // Roof 1
+            const roof1 = new THREE.Mesh(new THREE.ConeGeometry(13, 3, 4), mats.castleRoof);
+            roof1.rotation.y = Math.PI/4;
+            roof1.position.y = 13.5;
+            group.add(roof1);
+
+            // Level 2
+            const lvl2 = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 9), mats.castlePlaster);
+            lvl2.position.y = 15;
+            group.add(lvl2);
+            // Roof 2
+            const roof2 = new THREE.Mesh(new THREE.ConeGeometry(9, 3, 4), mats.castleRoof);
+            roof2.rotation.y = Math.PI/4;
+            roof2.position.y = 17.5;
+            group.add(roof2);
+
+            // Level 3 (Top)
+            const lvl3 = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 6), mats.castlePlaster);
+            lvl3.position.y = 19;
+            group.add(lvl3);
+            // Top Roof
+            const roof3 = new THREE.Mesh(new THREE.ConeGeometry(6, 3, 4), mats.castleRoof);
+            roof3.rotation.y = Math.PI/4;
+            roof3.position.y = 21;
+            group.add(roof3);
+
+            // Position far back on a hill
+            group.position.set(0, 5, -50);
+            scene.add(group);
+        }
+
+        // 4. Grounded Sakura Trees
+        function createSakuraTree(x, z, scale) {
+            const group = new THREE.Group();
+            // Tree sits on bank (y ~ 1.5)
+            const yBase = 1.5; 
+            
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.5*scale, 0.7*scale, 5*scale, 8), mats.woodFloor);
+            trunk.position.y = yBase + (2.5*scale);
+            trunk.castShadow = true;
+            group.add(trunk);
+            
+            const canopy = new THREE.Mesh(new THREE.IcosahedronGeometry(3*scale, 1), mats.sakura);
+            canopy.position.y = yBase + (5*scale);
+            canopy.castShadow = true;
+            group.add(canopy);
+            
+            group.position.set(x, 0, z);
+            scene.add(group);
+        }
+
+        // --- BEAR GENERATION (UNTOUCHED AS REQUESTED) ---
+        function createBear(type) {
+             const group = new THREE.Group();
+            const furMat = type === 'polar' ? mats.whiteFur : mats.brownFur;
+            const yukataMat = type === 'polar' ? mats.yukataPink : mats.yukataBlue;
+
+            // Head
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 12), furMat);
+            head.position.y = 1.8;
+            head.castShadow = true;
+            group.add(head);
+
+            // Ears
+            const earGeo = new THREE.SphereGeometry(0.25, 8, 8);
+            const earL = new THREE.Mesh(earGeo, furMat); earL.position.set(0.5, 2.3, 0);
+            const earR = new THREE.Mesh(earGeo, furMat); earR.position.set(-0.5, 2.3, 0);
+            group.add(earL, earR);
+
+            // Face
+            const snout = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 8), new THREE.MeshStandardMaterial({color:0xffe4c4}));
+            snout.position.set(0, 1.7, 0.55);
+            const eyeGeo = new THREE.SphereGeometry(0.07, 4,4);
+            const eyeL = new THREE.Mesh(eyeGeo, mats.black); eyeL.position.set(0.22, 1.85, 0.65);
+            const eyeR = new THREE.Mesh(eyeGeo, mats.black); eyeR.position.set(-0.22, 1.85, 0.65);
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.08, 4,4), mats.black); nose.position.set(0, 1.75, 0.8);
+            group.add(snout, eyeL, eyeR, nose);
+
+            // Body (Yukata)
+            const body = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.8, 16), yukataMat);
+            body.position.y = 0.9;
+            body.castShadow = true;
+            group.add(body);
+
+            // Arms holding lantern
+            const armGeo = new THREE.CapsuleGeometry(0.2, 0.6, 8, 8);
+            const armL = new THREE.Mesh(armGeo, yukataMat);
+            armL.position.set(0.5, 1.2, 0.3); armL.rotation.set(-0.5, 0, -0.3);
+            const armR = new THREE.Mesh(armGeo, yukataMat);
+            armR.position.set(-0.5, 1.2, 0.3); armR.rotation.set(-0.5, 0, 0.3);
+            group.add(armL, armR);
+
+            // Small handheld lantern
+            const handLantern = new THREE.Group();
+            const lMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.3,8), mats.glowingPaper);
+            handLantern.add(lMesh);
+            const lLight = new THREE.PointLight(0xffaa00, 0.5, 2);
+            handLantern.add(lLight);
+            handLantern.position.set(0, 1.1, 0.8);
+            group.add(handLantern);
+
+            return group;
+        }
+
+        // --- ASSEMBLE SCENE ---
+        
+        createTerrain();
+        const bridgeY = createBridge();
+        createHimejiCastle();
+
+        // Bears on Bridge
+        const micha = createBear('polar');
+        micha.position.set(-0.8, bridgeY + 0.15, 0); // +0.15 to sit on deck
+        micha.rotation.y = 0.4;
+        scene.add(micha);
+
+        const sandy = createBear('grizzly');
+        sandy.position.set(0.8, bridgeY + 0.15, 0);
+        sandy.rotation.y = -0.4;
+        scene.add(sandy);
+
+        // Trees (Only on banks)
+        // Left Bank is x < -10
+        createSakuraTree(-15, -5, 1.2);
+        createSakuraTree(-20, 10, 1.5);
+        createSakuraTree(-12, 15, 1.0);
+        // Right Bank is x > 10
+        createSakuraTree(15, -10, 1.3);
+        createSakuraTree(22, 5, 1.6);
+        createSakuraTree(18, 20, 1.2);
+
+
+        // --- FIREWORKS (VISIBILITY FIX) ---
+        const fireworks = [];
+        const fwMat = new THREE.PointsMaterial({ 
+            size: 1.0, // Bigger particles
+            vertexColors: true, 
+            transparent: true, 
+            opacity: 1, 
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        const fwGeo = new THREE.BufferGeometry();
+
+        class Firework {
+            constructor() {
+                this.mesh = new THREE.Points(fwGeo.clone(), fwMat.clone());
+                this.active = false;
+                this.particles = [];
+                scene.add(this.mesh);
+            }
+            launch() {
+                this.active = true;
+                this.timer = 0;
+                const count = 300; // More particles
+                const pos = new Float32Array(count * 3);
+                const col = new Float32Array(count * 3);
+                
+                // Explode ABOVE the castle (Castle is at z=-50, y~20)
+                const startX = (Math.random() - 0.5) * 40;
+                const startY = 30 + Math.random() * 20;
+                const startZ = -50 + (Math.random() - 0.5) * 10;
+                
+                const hue = Math.random();
+                const color = new THREE.Color().setHSL(hue, 1.0, 0.6);
+
+                this.particles = [];
+                for(let i=0; i<count; i++) {
+                    pos[i*3] = startX;
+                    pos[i*3+1] = startY;
+                    pos[i*3+2] = startZ;
+                    
+                    col[i*3] = color.r; col[i*3+1] = color.g; col[i*3+2] = color.b;
+
+                    // Sphere explosion
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    const speed = 0.4 + Math.random() * 0.4; // Faster
+
+                    this.particles.push({
+                        vx: speed * Math.sin(phi) * Math.cos(theta),
+                        vy: speed * Math.sin(phi) * Math.sin(theta),
+                        vz: speed * Math.cos(phi),
+                        x: startX, y: startY, z: startZ
+                    });
+                }
+                this.mesh.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+                this.mesh.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
+            }
+            update() {
+                if (!this.active) return;
+                this.timer++;
+                
+                const positions = this.mesh.geometry.attributes.position.array;
+                for(let i=0; i<this.particles.length; i++) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.z += p.vz;
+                    p.vy -= 0.01; // Gravity
+                    
+                    positions[i*3] = p.x;
+                    positions[i*3+1] = p.y;
+                    positions[i*3+2] = p.z;
+                }
+                this.mesh.geometry.attributes.position.needsUpdate = true;
+                
+                // Blink/Fade
+                this.mesh.material.opacity = 1 - (this.timer / 100);
+                if (this.timer > 100) {
+                    this.active = false;
+                    this.mesh.material.opacity = 0;
+                }
+            }
+        }
+        for(let i=0; i<10; i++) fireworks.push(new Firework());
+
+
+        // --- SAKURA PETALS ---
+        const petalCount = 800;
+        const pGeo = new THREE.BufferGeometry();
+        const pPos = new Float32Array(petalCount*3);
+        for(let i=0; i<petalCount; i++) {
+            pPos[i*3] = (Math.random()-0.5)*80;
+            pPos[i*3+1] = Math.random()*40;
+            pPos[i*3+2] = (Math.random()-0.5)*40;
+        }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({color: 0xffb7c5, size: 0.3, transparent:true, opacity:0.8});
+        const petals = new THREE.Points(pGeo, pMat);
+        scene.add(petals);
+
+
+        // --- ANIMATION ---
+        const clock = new THREE.Clock();
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enablePan = false;
+        controls.enableZoom = false;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.5;
+        controls.maxPolarAngle = Math.PI / 2.1; // Don't go under ground
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            // Bear Sway
+            micha.rotation.z = Math.sin(time) * 0.05;
+            sandy.rotation.z = Math.cos(time) * 0.05;
+
+            // Petals
+            const pp = petals.geometry.attributes.position.array;
+            for(let i=0; i<petalCount; i++) {
+                pp[i*3+1] -= 0.04;
+                pp[i*3] += Math.sin(time + i)*0.01;
+                if(pp[i*3+1] < 0) pp[i*3+1] = 40;
+            }
+            petals.geometry.attributes.position.needsUpdate = true;
+
+            // Fireworks
+            if(Math.random() < 0.05) { // 5% chance per frame
+                const f = fireworks.find(x => !x.active);
+                if(f) f.launch();
+            }
+            fireworks.forEach(f => f.update());
+
+            controls.update();
+            composer.render();
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+
+    </script>
+</body>
+</html>
+ 
